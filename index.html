@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Swim Programme</title>
+<style>
+  :root {
+    --bg:       #09162A;
+    --surface:  #112240;
+    --surface2: #1B3460;
+    --border:   #1F3D6B;
+    --accent:   #00C4D4;
+    --text:     #E4F1F8;
+    --muted:    #6D98B4;
+    --z1: #4ADE80;
+    --z2: #22D3EE;
+    --z3: #FACC15;
+    --z4: #FB923C;
+    --z5: #F87171;
+    --tab-h: 68px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100dvh;
+    padding-bottom: var(--tab-h);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 52px 20px 18px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  header p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── Pages ── */
+  .page { display: none; padding: 16px 16px 24px; }
+  .page.active { display: block; }
+
+  /* ── Session card ── */
+  .session-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .session-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .session-goal {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  .total-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 20px;
+    gap: 5px;
+  }
+  .total-badge span { color: var(--muted); font-weight: 400; }
+
+  /* ── Set block ── */
+  .set {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .set-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    gap: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .set-header:active { background: var(--surface2); }
+  .set-left { flex: 1; min-width: 0; }
+  .set-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .set-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .set-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  /* ── Zone pill ── */
+  .zone-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 20px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .zone-pill .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .z1-pill { color: var(--z1); border-color: rgba(74,222,128,0.25); background: rgba(74,222,128,0.08); }
+  .z1-pill .dot { background: var(--z1); }
+  .z2-pill { color: var(--z2); border-color: rgba(34,211,238,0.25); background: rgba(34,211,238,0.08); }
+  .z2-pill .dot { background: var(--z2); }
+  .z3-pill { color: var(--z3); border-color: rgba(250,204,21,0.25); background: rgba(250,204,21,0.08); }
+  .z3-pill .dot { background: var(--z3); }
+  .z4-pill { color: var(--z4); border-color: rgba(251,146,60,0.25); background: rgba(251,146,60,0.08); }
+  .z4-pill .dot { background: var(--z4); }
+  .z5-pill { color: var(--z5); border-color: rgba(248,113,113,0.25); background: rgba(248,113,113,0.08); }
+  .z5-pill .dot { background: var(--z5); }
+  .z34-pill { color: var(--z4); border-color: rgba(251,146,60,0.25); background: rgba(251,146,60,0.08); }
+  .z34-pill .dot { background: linear-gradient(to right, var(--z3), var(--z4)); }
+  .z12-pill { color: var(--z2); border-color: rgba(34,211,238,0.2); background: rgba(34,211,238,0.06); }
+  .z12-pill .dot { background: var(--z2); }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.2s;
+  }
+  .set.open .chevron { transform: rotate(180deg); }
+
+  /* ── Set body ── */
+  .set-body {
+    display: none;
+    padding: 0 15px 15px;
+    border-top: 1px solid var(--border);
+  }
+  .set.open .set-body { display: block; }
+
+  .set-detail {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+  .set-detail strong { color: var(--text); }
+  .set-detail ul { padding-left: 16px; }
+  .set-detail ul li { margin-bottom: 4px; }
+  .set-detail .note {
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: rgba(0,196,212,0.07);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .set-detail .hr-target {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── Info page ── */
+  .info-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .info-section h3 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .label { color: var(--muted); }
+  .info-row .value { font-weight: 600; color: var(--text); }
+
+  .zone-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .zone-row:last-child { border-bottom: none; }
+  .zone-row .zone-label { color: var(--text); font-weight: 600; }
+  .zone-row .zone-bpm { color: var(--muted); font-size: 12px; }
+
+  .prog-week {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .prog-week:last-child { border-bottom: none; }
+  .prog-week strong { color: var(--text); display: block; margin-bottom: 3px; }
+  .prog-week span { color: var(--muted); line-height: 1.5; }
+
+  .tip {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .tip:last-child { border-bottom: none; }
+  .tip strong { color: var(--text); }
+
+  /* ── Key legend ── */
+  .key-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .key-item {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .key-item strong { color: var(--text); }
+
+  /* ── Bottom tab bar ── */
+  nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--tab-h);
+    background: rgba(9,22,42,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: stretch;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--muted);
+    font-family: inherit;
+    transition: color 0.15s;
+  }
+  .tab.active { color: var(--accent); }
+  .tab-icon { font-size: 19px; line-height: 1; }
+  .tab-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
+
+  /* ── Divider ── */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏊 Swim Programme</h1>
+  <p>3x per week · 25m pool · 60–75 min · 2,000–2,500m per session</p>
+</header>
+
+<!-- ════════════════ DAY 1 ════════════════ -->
+<div class="page active" id="page-day1">
+  <div style="margin-bottom: 8px;">
+    <div class="session-tag">Day 1</div>
+    <div class="session-title">Aerobic Base &amp; Technique</div>
+    <div class="session-goal">Build your aerobic engine and reinforce efficient technique under fatigue.</div>
+    <div class="total-badge">🏁 ~2,150m <span>total</span></div>
+  </div>
+
+  <!-- Warm-up -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Warm-up</div>
+        <div class="set-meta">300m</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z1-pill"><span class="dot"></span>Z1 &lt;126</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>200m</strong> freestyle, easy and controlled</li>
+          <li><strong>100m</strong> kick with board</li>
+        </ul>
+        <div class="note">Focus on relaxed breathing and loosening up the shoulders. No effort here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drill set -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Drill Set</div>
+        <div class="set-meta">200m · 4×50 · RI 15s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z2-pill"><span class="dot"></span>Z2 127–136</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>4×50m</strong> freestyle drill/swim by 25</li>
+          <li>Alternate <strong>catch-up drill</strong> and <strong>fist drill</strong> each 25m</li>
+          <li>Rest 15s between each 50</li>
+        </ul>
+        <div class="note">Drills first 25m, normal swim second 25m. Focus on a high elbow catch and long stroke.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main set -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Main Set</div>
+        <div class="set-meta">1,200m · 3×400 · RI 30s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z3-pill"><span class="dot"></span>Z3 137–146</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>3×400m</strong> freestyle at moderate effort (RPE 6/10)</li>
+          <li>30s rest between each 400</li>
+        </ul>
+        <div class="note">Priority is consistent pacing — rep 3 should feel the same as rep 1. Distance per stroke (DPS) over raw speed. Weeks 5–6: swim each 400 as a negative split (second 200 faster than first).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pull set -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Pull Set</div>
+        <div class="set-meta">300m · 6×50 · RI 15s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z4-pill"><span class="dot"></span>Z4 147–156</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>6×50m</strong> pull buoy + paddles</li>
+          <li>15s rest between each 50</li>
+        </ul>
+        <div class="note">Paddles add resistance and amplify the catch — keep a smooth, powerful pull through the full stroke. No sloppy finishes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cool-down -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Cool-down</div>
+        <div class="set-meta">150m</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z1-pill"><span class="dot"></span>Z1 &lt;126</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>150m</strong> easy mixed stroke, your choice</li>
+        </ul>
+        <div class="note">Bring the heart rate down gradually. Backstroke works well here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ DAY 2 ════════════════ -->
+<div class="page" id="page-day2">
+  <div style="margin-bottom: 8px;">
+    <div class="session-tag">Day 2</div>
+    <div class="session-title">Speed &amp; Power</div>
+    <div class="session-goal">Raise top-end speed, recruit fast-twitch fibres, and sharpen your turns.</div>
+    <div class="total-badge">🏁 ~2,000m <span>total · hardest session</span></div>
+  </div>
+
+  <!-- Warm-up -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Warm-up</div>
+        <div class="set-meta">300m</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z12-pill"><span class="dot"></span>Z1–2 &lt;136</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>200m</strong> freestyle easy</li>
+          <li><strong>4×25m</strong> build (easy → fast), 10s rest each</li>
+        </ul>
+        <div class="note">Never skip this on Day 2. Cold sprinting risks injury — the 4×25 builds prepare the body for max effort.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activation -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Activation</div>
+        <div class="set-meta">200m · 4×50 · RI 20s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z3-pill"><span class="dot"></span>Z3 137–146</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>4×50m</strong> kick fast with fins, 20s rest</li>
+        </ul>
+        <div class="note">Fins allow higher speed with less drag — use this to get the legs firing and ankle flexibility primed before sprints.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main sprint -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Main Sprint Set</div>
+        <div class="set-meta">600m · 8×50 + 8×25</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z5-pill"><span class="dot"></span>Z5 157+</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>8×50m</strong> freestyle max effort (RPE 9/10) — 45–60s full rest between each</li>
+          <li><strong>8×25m</strong> sprint from the wall — 30s rest between each, explosive push and focus on streamline</li>
+        </ul>
+        <div class="note">Full recovery between reps is non-negotiable here. Quality is the entire point — if you're not fully recovered, the sprint isn't a sprint. Don't rush the rest.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speed endurance -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Speed Endurance</div>
+        <div class="set-meta">500m · 5×100 · RI 20s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z34-pill"><span class="dot"></span>Z4–5 147+</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>5×100m</strong> freestyle descending — each rep faster than the last</li>
+          <li>20s rest between reps</li>
+        </ul>
+        <div class="note">Rep 1 is strong, rep 5 is everything you have. The descending structure forces you to hold back early and finish fast — good race discipline.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cool-down -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Cool-down</div>
+        <div class="set-meta">200m</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z1-pill"><span class="dot"></span>Z1 &lt;126</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>200m</strong> easy freestyle and backstroke mix</li>
+        </ul>
+        <div class="note">Shake out the arms and legs. After sprinting, the body needs a slow, deliberate cool-down — don't skip it.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ DAY 3 ════════════════ -->
+<div class="page" id="page-day3">
+  <div style="margin-bottom: 8px;">
+    <div class="session-tag">Day 3</div>
+    <div class="session-title">Threshold &amp; Mixed Strokes</div>
+    <div class="session-goal">Keep HR elevated, build work capacity, and add stroke variety to avoid overuse.</div>
+    <div class="total-badge">🏁 ~2,350m <span>total</span></div>
+  </div>
+
+  <!-- Warm-up -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Warm-up</div>
+        <div class="set-meta">300m</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z1-pill"><span class="dot"></span>Z1 &lt;126</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>200m</strong> freestyle easy</li>
+          <li><strong>100m</strong> IM order drill — 25m each stroke, easy (fly, back, breast, free)</li>
+        </ul>
+        <div class="note">Use this 100 to loosen up all four strokes before the session. Slow and deliberate — no effort yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-set -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Pre-set</div>
+        <div class="set-meta">300m · 6×50 · RI 10s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z2-pill"><span class="dot"></span>Z2 127–136</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>6×50m</strong> alternating freestyle / backstroke, 10s rest</li>
+        </ul>
+        <div class="note">Short rest keeps the HR building steadily. Moderate effort only — you're saving the engine for the main set.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main threshold -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Threshold Set</div>
+        <div class="set-meta">1,000m · 5×200 · RI 20s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z4-pill"><span class="dot"></span>Z4 147–156</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>5×200m</strong> freestyle at threshold pace (RPE 7–8/10)</li>
+          <li>20s rest between each 200</li>
+        </ul>
+        <div class="note">Aim to keep each rep within 3–4 seconds of your fastest. This is the fat-burning centrepiece of the week — sustained effort at Z4 is where aerobic adaptation and calorie burn combine. Weeks 3–4: tighten rest to 15s. Weeks 5–6: push pace target by a few seconds per 100.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IM set -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">IM Set</div>
+        <div class="set-meta">400m · 4×100 · RI 20s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z3-pill"><span class="dot"></span>Z3 137–146</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>4×100m IM</strong> — 25m fly, 25m back, 25m breast, 25m free</li>
+          <li>20s rest between each 100</li>
+        </ul>
+        <div class="note">IM order = butterfly → backstroke → breaststroke → freestyle. If fly is too difficult, pause briefly between strokes until you're comfortable linking them. You can also substitute 4×100 back/breast alternating as a stepping stone.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finisher -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Finisher</div>
+        <div class="set-meta">200m · 4×50 · RI 15s</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z5-pill"><span class="dot"></span>Z5 157+</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>4×50m</strong> fast freestyle with paddles, 15s rest</li>
+        </ul>
+        <div class="note">Empty the tank. The paddles add load at the end when you're fatigued — exactly the stimulus that builds strength and calorie afterburn.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cool-down -->
+  <div class="set" onclick="toggleSet(this)">
+    <div class="set-header">
+      <div class="set-left">
+        <div class="set-name">Cool-down</div>
+        <div class="set-meta">150m</div>
+      </div>
+      <div class="set-right">
+        <div class="zone-pill z1-pill"><span class="dot"></span>Z1 &lt;126</div>
+        <div class="chevron">▼</div>
+      </div>
+    </div>
+    <div class="set-body">
+      <div class="set-detail">
+        <ul>
+          <li><strong>150m</strong> easy, any stroke</li>
+        </ul>
+        <div class="note">Breathe it out. Backstroke or gentle breaststroke work well to decompress after a hard finisher.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ INFO ════════════════ -->
+<div class="page" id="page-info">
+
+  <div class="info-section">
+    <h3>Your Profile</h3>
+    <div class="info-row"><span class="label">Age</span><span class="value">57</span></div>
+    <div class="info-row"><span class="label">Resting HR</span><span class="value">59 bpm</span></div>
+    <div class="info-row"><span class="label">VO₂ max</span><span class="value">26–27 (Apple Watch)</span></div>
+    <div class="info-row"><span class="label">Pool</span><span class="value">25m</span></div>
+    <div class="info-row"><span class="label">Sessions</span><span class="value">3× per week</span></div>
+    <div class="info-row"><span class="label">Session length</span><span class="value">60–75 min</span></div>
+    <div class="info-row"><span class="label">Target volume</span><span class="value">2,000–2,500m</span></div>
+  </div>
+
+  <div class="info-section">
+    <h3>Heart Rate Zones</h3>
+    <div class="zone-row">
+      <span class="zone-label"><span style="color:var(--z1)">●</span> Z1 Recovery</span>
+      <span class="zone-bpm">&lt;126 bpm</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label"><span style="color:var(--z2)">●</span> Z2 Aerobic base</span>
+      <span class="zone-bpm">127–136 bpm</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label"><span style="color:var(--z3)">●</span> Z3 Tempo</span>
+      <span class="zone-bpm">137–146 bpm</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label"><span style="color:var(--z4)">●</span> Z4 Threshold</span>
+      <span class="zone-bpm">147–156 bpm</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label"><span style="color:var(--z5)">●</span> Z5 Sprint</span>
+      <span class="zone-bpm">157+ bpm</span>
+    </div>
+    <div style="margin-top:10px; font-size:12px; color:var(--muted); line-height:1.5;">Swimming HR typically runs 10–15 bpm lower than land-based zones. Use RPE alongside bpm as your guide.</div>
+  </div>
+
+  <div class="info-section">
+    <h3>6-Week Progression</h3>
+    <div class="prog-week">
+      <strong>Weeks 1–2</strong>
+      <span>Swim as written. Focus on form and pacing consistency.</span>
+    </div>
+    <div class="prog-week">
+      <strong>Weeks 3–4</strong>
+      <span>Tighten rest intervals by 5–10s on Day 1 &amp; Day 3 main sets. On Day 2, keep the same RI but target faster split times.</span>
+    </div>
+    <div class="prog-week">
+      <strong>Weeks 5–6</strong>
+      <span>Negative-split the Day 1 400s. Push Day 3 threshold pace by a few seconds per 100m. Tighten Day 3 main rest to 15s.</span>
+    </div>
+    <div class="prog-week" style="border:none">
+      <strong>Every 6 weeks</strong>
+      <span>Run a 400m freestyle time trial as your benchmark. If it improves and sessions feel easy, tighten intervals further.</span>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h3>Fat Loss Notes</h3>
+    <div class="tip"><strong>Tight rest = elevated HR = more calories.</strong> Resist the urge to take longer breaks on Day 3.</div>
+    <div class="tip"><strong>Paddles and fins add resistance</strong> — they're not just technique tools, they increase energy expenditure.</div>
+    <div class="tip"><strong>Nutrition matters more than the pool.</strong> These sessions support a calorie deficit but won't replace one.</div>
+    <div class="tip" style="border:none"><strong>VO₂ max of 26–27</strong> means Z4/Z5 efforts will feel genuinely hard fast — that's fine. It's exactly the stimulus that improves it over time.</div>
+  </div>
+
+  <div class="info-section">
+    <h3>Key / Abbreviations</h3>
+    <div class="key-grid">
+      <div class="key-item"><strong>FR</strong> Freestyle</div>
+      <div class="key-item"><strong>BK</strong> Backstroke</div>
+      <div class="key-item"><strong>BR</strong> Breaststroke</div>
+      <div class="key-item"><strong>IM</strong> Individual medley</div>
+      <div class="key-item"><strong>RI</strong> Rest interval</div>
+      <div class="key-item"><strong>RPE</strong> Rate of perceived exertion</div>
+      <div class="key-item"><strong>DPS</strong> Distance per stroke</div>
+      <div class="key-item"><strong>Pull</strong> Pull buoy + paddles</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════ NAV ════════════════ -->
+<nav>
+  <button class="tab active" onclick="showPage('day1', this)">
+    <div class="tab-icon">1️⃣</div>
+    <div class="tab-label">Day 1</div>
+  </button>
+  <button class="tab" onclick="showPage('day2', this)">
+    <div class="tab-icon">2️⃣</div>
+    <div class="tab-label">Day 2</div>
+  </button>
+  <button class="tab" onclick="showPage('day3', this)">
+    <div class="tab-icon">3️⃣</div>
+    <div class="tab-label">Day 3</div>
+  </button>
+  <button class="tab" onclick="showPage('info', this)">
+    <div class="tab-icon">ℹ️</div>
+    <div class="tab-label">Info</div>
+  </button>
+</nav>
+
+<script>
+  function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleSet(el) {
+    el.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
